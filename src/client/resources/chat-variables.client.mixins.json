@@ -1,0 +1,14 @@
+{
+	"required": true,
+	"package": "rogo.chatvariables.client.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"CommandSuggestionsMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

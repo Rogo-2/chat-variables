@@ -25,6 +25,12 @@
 			"rogo.chatvariables.client.ModMenuIntegration"
 		]
 	},
+	"mixins": [
+		{
+			"config": "chat-variables.client.mixins.json",
+			"environment": "client"
+		}
+	],
 	"depends": {
 		"fabricloader": ">=0.20.1",
 		"minecraft": "~26.4.1",
