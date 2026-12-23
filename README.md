@@ -58,8 +58,13 @@ Others see: meet me at 103 64 -1034 in the Nether
 ## Notes
 
 - Settings are stored in `config/chat-variables.json`.
-- Built with AI-assisted coding. Designed, tested and maintained by Rogo.
 
 ## License
 
 MIT © Rogo
+
+---
+
+*Built with AI-assisted coding. Designed, tested and maintained by Rogo.*
+
+For bugs or suggestions, DM me on Discord: **Rogo_2**
