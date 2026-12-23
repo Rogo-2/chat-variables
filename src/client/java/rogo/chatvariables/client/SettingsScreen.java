@@ -27,7 +27,7 @@ public class SettingsScreen extends Screen {
     private static final int ERROR_COLOR = 0xFFFF5555;
 
     private static final int ROW_HEIGHT = 24;
-    private static final int LIST_TOP = 122;
+    private static final int LIST_TOP = 156;
     private static final int NAME_WIDTH = 90;
     private static final int VALUE_WIDTH = 180;
     private static final int DELETE_WIDTH = 20;
@@ -53,6 +53,8 @@ public class SettingsScreen extends Screen {
     private boolean pendingInCommands;
     private ModConfig.CoordinateFormat pendingCoordFormat;
     private boolean pendingCopyWithDimension;
+    private boolean pendingShortForms;
+    private final Map<String, ModConfig.VariableFormat> pendingFormats = new LinkedHashMap<>();
     private final List<Row> rows = new ArrayList<>();
 
     private int page = 0;
@@ -68,6 +70,10 @@ public class SettingsScreen extends Screen {
         this.pendingInCommands = config.replaceInCommands;
         this.pendingCoordFormat = config.coordinateFormat;
         this.pendingCopyWithDimension = config.copyIncludesDimension;
+        this.pendingShortForms = config.shortForms;
+        for (Map.Entry<String, ModConfig.VariableFormat> entry : config.variableFormats.entrySet()) {
+            pendingFormats.put(entry.getKey(), entry.getValue().copy());
+        }
         for (Map.Entry<String, String> entry : config.customVariables.entrySet()) {
             rows.add(new Row(entry.getKey(), entry.getValue()));
         }
@@ -111,6 +117,15 @@ public class SettingsScreen extends Screen {
         this.addRenderableWidget(CycleButton.onOffBuilder(pendingCopyWithDimension)
                 .create(left, 80, 304, 20, Component.literal("Copied coordinates include dimension"),
                         (button, value) -> pendingCopyWithDimension = value));
+
+        // ---- variable formats page + advanced
+        this.addRenderableWidget(Button.builder(Component.literal("Variable formats..."),
+                        button -> this.minecraft.gui.setScreen(new VariableFormatsScreen(this, pendingFormats)))
+                .bounds(left, 104, 150, 20).build());
+
+        this.addRenderableWidget(CycleButton.onOffBuilder(pendingShortForms)
+                .create(right, 104, 150, 20, Component.literal("Short forms"),
+                        (button, value) -> pendingShortForms = value));
 
         // ---- custom variables (one page at a time)
         page = Math.min(page, pageCount() - 1);
@@ -192,6 +207,10 @@ public class SettingsScreen extends Screen {
 
         graphics.centeredText(this.font, this.title, this.width / 2, 12, -1);
         graphics.text(this.font, Component.literal("Your variables"), listLeft + 1, LIST_TOP - 12, LABEL_COLOR);
+        if (pendingShortForms) {
+            graphics.text(this.font, Component.literal("Advanced: " + pendingStyle.format("xyz.value") + " and "
+                    + pendingStyle.format("xyz.sentence") + " work too"), this.width / 2 - 151, 130, HINT_COLOR);
+        }
 
         if (rows.isEmpty()) {
             graphics.text(this.font, Component.literal("None yet. Click \"+ Add variable\" to make one."),
@@ -248,6 +267,8 @@ public class SettingsScreen extends Screen {
         config.coordinateFormat = pendingCoordFormat;
         config.copyIncludesDimension = pendingCopyWithDimension;
         config.customVariables = custom;
+        config.shortForms = pendingShortForms;
+        config.variableFormats = new LinkedHashMap<>(pendingFormats);
         ModConfig.save();
         this.onClose();
     }

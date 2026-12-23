@@ -39,6 +39,43 @@ public class ModConfig {
     public boolean copyIncludesDimension = false;
     /** The player's own variables, e.g. discord -> Rogo_2 */
     public Map<String, String> customVariables = new LinkedHashMap<>();
+    /** How each built-in variable is written: just the value, a sentence, or the player's own text. */
+    public Map<String, VariableFormat> variableFormats = new LinkedHashMap<>();
+    /** Advanced: also allow <name.value> and <name.sentence>. */
+    public boolean shortForms = false;
+
+    public enum FormatMode {
+        /** 7 */
+        VALUE,
+        /** I have 7 totems */
+        SENTENCE,
+        /** the player's own text, {} = the value */
+        CUSTOM
+    }
+
+    public static class VariableFormat {
+        public FormatMode mode = FormatMode.VALUE;
+        /** Only used with CUSTOM, e.g. "Totems left: {}" */
+        public String custom = "";
+
+        public VariableFormat() {
+        }
+
+        public VariableFormat(FormatMode mode, String custom) {
+            this.mode = mode;
+            this.custom = custom;
+        }
+
+        public VariableFormat copy() {
+            return new VariableFormat(mode, custom);
+        }
+    }
+
+    /** The format for a built-in variable (Value if never changed). */
+    public VariableFormat formatOf(String name) {
+        VariableFormat format = variableFormats.get(name);
+        return format == null ? new VariableFormat() : format;
+    }
 
     public static ModConfig get() {
         if (instance == null) load();
@@ -58,6 +95,12 @@ public class ModConfig {
         if (instance.style == null) instance.style = VariableStyle.ANGLE;
         if (instance.coordinateFormat == null) instance.coordinateFormat = CoordinateFormat.BLOCK;
         if (instance.customVariables == null) instance.customVariables = new LinkedHashMap<>();
+        if (instance.variableFormats == null) instance.variableFormats = new LinkedHashMap<>();
+        instance.variableFormats.values().removeIf(f -> f == null);
+        for (VariableFormat format : instance.variableFormats.values()) {
+            if (format.mode == null) format.mode = FormatMode.VALUE;
+            if (format.custom == null) format.custom = "";
+        }
         save();
     }
 

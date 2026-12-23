@@ -26,7 +26,7 @@ public enum VariableStyle {
         this.suffix = suffix;
         // group 1: optional backslash (escape), group 2: the variable name
         String end = suffix.isEmpty() ? "" : Pattern.quote(suffix);
-        this.pattern = Pattern.compile("(\\\\)?" + Pattern.quote(prefix) + "([A-Za-z0-9_]+)" + end);
+        this.pattern = Pattern.compile("(\\\\)?" + Pattern.quote(prefix) + "([A-Za-z0-9_]+(?:\\.[A-Za-z0-9_]+)?)" + end);
     }
 
     public Pattern pattern() {

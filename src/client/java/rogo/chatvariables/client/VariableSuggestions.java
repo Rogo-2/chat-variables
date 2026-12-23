@@ -14,7 +14,7 @@ import java.util.regex.Pattern;
  * Works out which variables to suggest while typing in chat.
  */
 public final class VariableSuggestions {
-    private static final Pattern NAME_CHARS = Pattern.compile("[A-Za-z0-9_]*");
+    private static final Pattern NAME_CHARS = Pattern.compile("[A-Za-z0-9_]*(?:\\.[A-Za-z0-9_]*)?");
 
     private VariableSuggestions() {
     }
@@ -52,6 +52,22 @@ public final class VariableSuggestions {
         String lowerTyped = typed.toLowerCase(Locale.ROOT);
         SuggestionsBuilder builder = new SuggestionsBuilder(before, start);
         int count = 0;
+
+        // "<totems." -> suggest <totems.value> and <totems.sentence> (Advanced: short forms)
+        int dot = lowerTyped.indexOf('.');
+        if (dot >= 0) {
+            String base = lowerTyped.substring(0, dot);
+            String formTyped = lowerTyped.substring(dot + 1);
+            if (!config.shortForms || !Variables.isBuiltIn(base)) return null;
+            for (String form : new String[]{"value", "sentence"}) {
+                if (form.startsWith(formTyped)) {
+                    String full = base + "." + form;
+                    builder.suggest(config.style.format(full), preview(Variables.resolve(full)));
+                    count++;
+                }
+            }
+            return count == 0 ? null : new Result(builder.buildFuture(), true);
+        }
 
         for (String name : Variables.builtIn().keySet()) {
             if (name.startsWith(lowerTyped)) {

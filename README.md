@@ -9,10 +9,11 @@ Others see: meet me at 103 64 -1034 in the Nether
 
 ## Features
 
-- **17 built-in variables**: coordinates, dimension, biome, health, ping, held item and more
+- **21 built-in variables**: coordinates, dimension, biome, health, ping, held item and more
 - **Your own variables**: e.g. `<discord>` → `Rogo_2`
 - **Works in commands too**: `/msg Steve <xyz>`
 - **Copy coordinates key**: one key copies your coordinates to the clipboard (bind it in Controls)
+- **Value, sentence or your own text**: `<totems>` can send `7`, `I have 7 totems`, or e.g. `Totems left: 7`, set per variable
 - **Choose your style**: `<xyz>`, `{xyz}`, `%xyz%`, `[xyz]`, `:xyz:`, `$xyz`, `${xyz}`, `{{xyz}}` or `#xyz`
 - **Safe**: only known variable names are replaced, so `<3` stays `<3`. Type `\<xyz>` to send `<xyz>` literally
 - **Settings screen** through Mod Menu
@@ -33,7 +34,8 @@ Others see: meet me at 103 64 -1034 in the Nether
 | `<held>` | `Diamond Sword` |
 | `<offhand>` | `Totem of Undying` |
 | `<totems>` | `7` |
-| `<armor>` | `87%` |
+| `<armor>` | `Helmet 100%, Chest 100%, Legs 100%, Boots 5%` |
+| `<armor_helmet>` `<armor_chest>` `<armor_legs>` `<armor_boots>` | `5%` |
 | `<looking_at>` | `Obsidian` |
 | `<server>` | `play.example.net` |
 | `<time>` | `16:52` |

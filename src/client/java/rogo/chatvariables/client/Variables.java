@@ -57,13 +57,71 @@ public final class Variables {
         BUILT_IN.put("held", () -> withPlayer(p -> itemName(p.getMainHandItem())));
         BUILT_IN.put("offhand", () -> withPlayer(p -> itemName(p.getOffhandItem())));
         BUILT_IN.put("totems", () -> withPlayer(p -> String.valueOf(countTotems(p))));
-        BUILT_IN.put("armor", () -> withPlayer(Variables::armor));
+        BUILT_IN.put("armor", () -> withPlayer(Variables::armorAll));
+        BUILT_IN.put("armor_helmet", () -> withPlayer(p -> pieceDurability(p.getItemBySlot(EquipmentSlot.HEAD))));
+        BUILT_IN.put("armor_chest", () -> withPlayer(p -> pieceDurability(p.getItemBySlot(EquipmentSlot.CHEST))));
+        BUILT_IN.put("armor_legs", () -> withPlayer(p -> pieceDurability(p.getItemBySlot(EquipmentSlot.LEGS))));
+        BUILT_IN.put("armor_boots", () -> withPlayer(p -> pieceDurability(p.getItemBySlot(EquipmentSlot.FEET))));
         BUILT_IN.put("looking_at", Variables::lookingAt);
         BUILT_IN.put("server", Variables::server);
         BUILT_IN.put("time", () -> LocalTime.now().format(TIME_FORMAT));
     }
 
+    /** Sentence versions: value -> sentence. */
+    private static final Map<String, java.util.function.UnaryOperator<String>> SENTENCES = new LinkedHashMap<>();
+
+    static {
+        SENTENCES.put("xyz", v -> "I'm at " + v);
+        SENTENCES.put("x", v -> "My X is " + v);
+        SENTENCES.put("y", v -> "My Y is " + v);
+        SENTENCES.put("z", v -> "My Z is " + v);
+        SENTENCES.put("dim", v -> "I'm in the " + v);
+        SENTENCES.put("biome", v -> "I'm in a " + v + " biome");
+        SENTENCES.put("health", v -> "I have " + v + " health");
+        SENTENCES.put("hunger", v -> "My hunger is " + v);
+        SENTENCES.put("ping", v -> "My ping is " + v);
+        SENTENCES.put("fps", v -> "I'm getting " + v + " FPS");
+        SENTENCES.put("held", v -> v.equals("nothing") ? "I'm not holding anything" : "I'm holding " + v);
+        SENTENCES.put("offhand", v -> v.equals("nothing") ? "My offhand is empty" : "I have " + v + " in my offhand");
+        SENTENCES.put("totems", v -> "I have " + v + (v.equals("1") ? " totem" : " totems"));
+        SENTENCES.put("armor", v -> v.equals("no armor") ? "I have no armor on" : "My armor: " + v);
+        SENTENCES.put("armor_helmet", v -> v.equals("none") ? "I have no helmet on" : "My helmet is at " + v);
+        SENTENCES.put("armor_chest", v -> v.equals("none") ? "I have no chestplate on" : "My chestplate is at " + v);
+        SENTENCES.put("armor_legs", v -> v.equals("none") ? "I have no leggings on" : "My leggings are at " + v);
+        SENTENCES.put("armor_boots", v -> v.equals("none") ? "I have no boots on" : "My boots are at " + v);
+        SENTENCES.put("looking_at", v -> v.equals("nothing") ? "I'm not looking at anything" : "I'm looking at " + v);
+        SENTENCES.put("server", v -> "I'm on " + v);
+        SENTENCES.put("time", v -> "It's " + v + " for me");
+    }
+
     private Variables() {
+    }
+
+    /** "I have 7 totems" for the value "7". */
+    public static String sentence(String name, String value) {
+        java.util.function.UnaryOperator<String> maker = SENTENCES.get(name);
+        return maker == null ? value : maker.apply(value);
+    }
+
+    /** Applies a format: plain value, sentence, or custom text with {} for the value. */
+    public static String applyFormat(String name, String value, ModConfig.VariableFormat format) {
+        return switch (format.mode) {
+            case VALUE -> value;
+            case SENTENCE -> sentence(name, value);
+            case CUSTOM -> format.custom.isBlank() ? value : format.custom.replace("{}", value);
+        };
+    }
+
+    /** The raw value of a built-in variable, e.g. "7" for totems. Null if unknown or not available. */
+    public static @Nullable String rawValue(String name) {
+        Supplier<@Nullable String> builtIn = BUILT_IN.get(name);
+        if (builtIn == null) return null;
+        try {
+            return builtIn.get();
+        } catch (Exception e) {
+            ChatVariablesClient.LOGGER.warn("Couldn't work out variable {}", name, e);
+            return null;
+        }
     }
 
     public static Map<String, Supplier<@Nullable String>> builtIn() {
@@ -74,19 +132,35 @@ public final class Variables {
         return BUILT_IN.containsKey(name.toLowerCase(Locale.ROOT));
     }
 
-    /** Value of a built-in or custom variable, or null if unknown / not available. */
+    /**
+     * What a variable turns into when sent, e.g. "totems" -> "I have 7 totems" (if set to Sentence).
+     * With short forms on, "totems.value" and "totems.sentence" always give that version.
+     * Null if the name is unknown or the value isn't available right now.
+     */
     public static @Nullable String resolve(String name) {
         String key = name.toLowerCase(Locale.ROOT);
-        Supplier<@Nullable String> builtIn = BUILT_IN.get(key);
-        if (builtIn != null) {
-            try {
-                return builtIn.get();
-            } catch (Exception e) {
-                ChatVariablesClient.LOGGER.warn("Couldn't work out variable {}", key, e);
-                return null;
-            }
+        ModConfig config = ModConfig.get();
+
+        int dot = key.indexOf('.');
+        if (dot >= 0) {
+            if (!config.shortForms) return null;
+            String base = key.substring(0, dot);
+            String form = key.substring(dot + 1);
+            if (!BUILT_IN.containsKey(base)) return null;
+            String value = rawValue(base);
+            if (value == null) return null;
+            return switch (form) {
+                case "value" -> value;
+                case "sentence" -> sentence(base, value);
+                default -> null;
+            };
         }
-        return ModConfig.get().customVariables.get(key);
+
+        if (BUILT_IN.containsKey(key)) {
+            String value = rawValue(key);
+            return value == null ? null : applyFormat(key, value, config.formatOf(key));
+        }
+        return config.customVariables.get(key);
     }
 
     // ---------------------------------------------------------------- values
@@ -158,19 +232,30 @@ public final class Variables {
         return count;
     }
 
-    /** Average durability of worn armor, e.g. "87%". */
-    private static String armor(LocalPlayer player) {
-        int remaining = 0;
-        int max = 0;
-        for (EquipmentSlot slot : ARMOR_SLOTS) {
-            ItemStack stack = player.getItemBySlot(slot);
-            if (!stack.isEmpty() && stack.isDamageableItem()) {
-                remaining += stack.getMaxDamage() - stack.getDamageValue();
-                max += stack.getMaxDamage();
-            }
+    /** Every armor piece, e.g. "Helmet 100%, Chest 100%, Legs 100%, Boots 5%". */
+    private static String armorAll(LocalPlayer player) {
+        String[] labels = {"Helmet", "Chest", "Legs", "Boots"};
+        StringBuilder result = new StringBuilder();
+        boolean wearingAnything = false;
+
+        for (int i = 0; i < ARMOR_SLOTS.length; i++) {
+            ItemStack stack = player.getItemBySlot(ARMOR_SLOTS[i]);
+            String label = labels[i];
+            if (ARMOR_SLOTS[i] == EquipmentSlot.CHEST && stack.getItem() == Items.ELYTRA) label = "Elytra";
+            if (!stack.isEmpty()) wearingAnything = true;
+
+            if (result.length() > 0) result.append(", ");
+            result.append(label).append(' ').append(pieceDurability(stack));
         }
-        if (max == 0) return "no armor";
-        return Math.round(remaining * 100.0 / max) + "%";
+        return wearingAnything ? result.toString() : "no armor";
+    }
+
+    /** One piece: "87%", "none" if the slot is empty, or the item's name if it can't break (e.g. a pumpkin). */
+    private static String pieceDurability(ItemStack stack) {
+        if (stack.isEmpty()) return "none";
+        if (!stack.isDamageableItem() || stack.getMaxDamage() <= 0) return stack.getHoverName().getString();
+        int remaining = stack.getMaxDamage() - stack.getDamageValue();
+        return Math.round(remaining * 100.0 / stack.getMaxDamage()) + "%";
     }
 
     private static @Nullable String lookingAt() {
