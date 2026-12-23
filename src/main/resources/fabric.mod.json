@@ -20,6 +20,9 @@
 		],
 		"client": [
 			"rogo.chatvariables.client.ChatVariablesClient"
+		],
+		"modmenu": [
+			"rogo.chatvariables.client.ModMenuIntegration"
 		]
 	},
 	"depends": {
