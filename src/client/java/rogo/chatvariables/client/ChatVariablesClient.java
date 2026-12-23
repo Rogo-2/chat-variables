@@ -35,6 +35,11 @@ public class ChatVariablesClient implements ClientModInitializer {
 
     private static KeyMapping copyCoordinatesKey;
 
+    /** The copy coordinates key, for showing it in the settings. Null before the mod has loaded. */
+    public static KeyMapping copyCoordinatesKey() {
+        return copyCoordinatesKey;
+    }
+
     @Override
     public void onInitializeClient() {
         ModConfig.load();
