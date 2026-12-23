@@ -13,7 +13,7 @@ Others see: meet me at 103 64 -1034 in the Nether
 - **Your own variables**: e.g. `<discord>` → `Rogo_2`
 - **Works in commands too**: `/msg <last_pm> <xyz>`
 - **Autocomplete**: start typing `<he` and pick `<health>` from the list, in chat and commands
-- **Copy coordinates key**: one key copies your coordinates to the clipboard (bind it in Controls)
+- **Copy coordinates key**: one key copies your coordinates to the clipboard (set it in the settings, General tab)
 - **Value, sentence or your own text**: `<totems>` can send `7`, `I have 7 totems`, or e.g. `Totems left: 7`, set per variable
 - **Choose your style**: `<xyz>`, `{xyz}`, `%xyz%`, `[xyz]`, `:xyz:`, `$xyz`, `${xyz}`, `{{xyz}}` or `#xyz`
 - **Safe**: only known variable names are replaced, so `<3` stays `<3`. Type `\<xyz>` to send `<xyz>` literally
