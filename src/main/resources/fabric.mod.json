@@ -1,0 +1,34 @@
+{
+	"schemaVersion": 1,
+	"id": "chat-variables",
+	"version": "${version}",
+	"name": "Chat Variables",
+	"description": "Type variables like <xyz>, <health> or <held> in chat and they're filled in with the real values when you send.",
+	"authors": [
+		"Rogo"
+	],
+	"contact": {
+		"sources": "https://github.com/Rogo-2/chat-variables",
+		"issues": "https://github.com/Rogo-2/chat-variables/issues"
+	},
+	"license": "MIT",
+	"icon": "assets/chat-variables/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"main": [
+			"rogo.chatvariables.ChatVariables"
+		],
+		"client": [
+			"rogo.chatvariables.client.ChatVariablesClient"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4.1",
+		"java": ">=25",
+		"fabric-api": "*"
+	},
+	"suggests": {
+		"modmenu": "*"
+	}
+}
