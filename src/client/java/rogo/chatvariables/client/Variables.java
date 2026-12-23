@@ -63,8 +63,13 @@ public final class Variables {
         BUILT_IN.put("armor_legs", () -> withPlayer(p -> pieceDurability(p.getItemBySlot(EquipmentSlot.LEGS))));
         BUILT_IN.put("armor_boots", () -> withPlayer(p -> pieceDurability(p.getItemBySlot(EquipmentSlot.FEET))));
         BUILT_IN.put("looking_at", Variables::lookingAt);
+        BUILT_IN.put("look_xyz", Variables::lookXyz);
         BUILT_IN.put("server", Variables::server);
         BUILT_IN.put("time", () -> LocalTime.now().format(TIME_FORMAT));
+        BUILT_IN.put("me", () -> Minecraft.getInstance().getUser().getName());
+        BUILT_IN.put("last_pm", MessageHistory::lastPmSender);
+        BUILT_IN.put("last_sent", MessageHistory::lastSent);
+        BUILT_IN.put("last_cmd", MessageHistory::lastCommand);
     }
 
     /** Sentence versions: value -> sentence. */
@@ -92,6 +97,8 @@ public final class Variables {
         SENTENCES.put("looking_at", v -> v.equals("nothing") ? "I'm not looking at anything" : "I'm looking at " + v);
         SENTENCES.put("server", v -> "I'm on " + v);
         SENTENCES.put("time", v -> "It's " + v + " for me");
+        SENTENCES.put("look_xyz", v -> "Look at " + v);
+        SENTENCES.put("me", v -> "My name is " + v);
     }
 
     private Variables() {
@@ -269,6 +276,16 @@ public final class Variables {
             return entityHit.getEntity().getName().getString();
         }
         return "nothing";
+    }
+
+    /** Coordinates of the block you're looking at, up to 128 blocks away. */
+    private static @Nullable String lookXyz() {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null) return null;
+        HitResult hit = player.pick(128.0, 1.0F, false);
+        if (!(hit instanceof BlockHitResult blockHit) || hit.getType() != HitResult.Type.BLOCK) return "nothing";
+        BlockPos pos = blockHit.getBlockPos();
+        return pos.getX() + " " + pos.getY() + " " + pos.getZ();
     }
 
     private static @Nullable String server() {

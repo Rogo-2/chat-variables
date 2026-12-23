@@ -9,9 +9,10 @@ Others see: meet me at 103 64 -1034 in the Nether
 
 ## Features
 
-- **21 built-in variables**: coordinates, dimension, biome, health, ping, held item and more
+- **26 built-in variables**: coordinates, dimension, biome, health, ping, held item and more
 - **Your own variables**: e.g. `<discord>` → `Rogo_2`
-- **Works in commands too**: `/msg Steve <xyz>`
+- **Works in commands too**: `/msg <last_pm> <xyz>`
+- **Autocomplete**: start typing `<he` and pick `<health>` from the list, in chat and commands
 - **Copy coordinates key**: one key copies your coordinates to the clipboard (bind it in Controls)
 - **Value, sentence or your own text**: `<totems>` can send `7`, `I have 7 totems`, or e.g. `Totems left: 7`, set per variable
 - **Choose your style**: `<xyz>`, `{xyz}`, `%xyz%`, `[xyz]`, `:xyz:`, `$xyz`, `${xyz}`, `{{xyz}}` or `#xyz`
@@ -37,8 +38,13 @@ Others see: meet me at 103 64 -1034 in the Nether
 | `<armor>` | `Helmet 100%, Chest 100%, Legs 100%, Boots 5%` |
 | `<armor_helmet>` `<armor_chest>` `<armor_legs>` `<armor_boots>` | `5%` |
 | `<looking_at>` | `Obsidian` |
+| `<look_xyz>` | `110 63 -1040` (the block you're looking at) |
 | `<server>` | `play.example.net` |
 | `<time>` | `16:52` |
+| `<me>` | `Rogo_2` |
+| `<last_pm>` | `Steve` (who last sent you a private message) |
+| `<last_sent>` | your last chat message |
+| `<last_cmd>` | your last command, e.g. `/home` |
 
 ## Commands
 

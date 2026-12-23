@@ -39,6 +39,7 @@ public class ChatVariablesClient implements ClientModInitializer {
     public void onInitializeClient() {
         ModConfig.load();
         registerMessageHooks();
+        MessageHistory.register();
         registerCopyKey();
         registerCommands();
     }
@@ -54,15 +55,17 @@ public class ChatVariablesClient implements ClientModInitializer {
                 warn("Message was too long after filling in variables, so it was cut to "
                         + MAX_CHAT_LENGTH + " characters.");
             }
+            MessageHistory.recordChat(replaced);
             return replaced;
         });
 
         // commands like "msg Steve <xyz>" (without the slash)
         ClientSendMessageEvents.MODIFY_COMMAND.register(command -> {
-            if (!ModConfig.get().replaceInCommands) return command;
             // leave our own commands alone, so "/chatvariables set home <xyz>" stays literal
             if (command.toLowerCase(Locale.ROOT).startsWith("chatvariables")) return command;
-            return VariableReplacer.replace(command);
+            String result = ModConfig.get().replaceInCommands ? VariableReplacer.replace(command) : command;
+            MessageHistory.recordCommand(result);
+            return result;
         });
     }
 
